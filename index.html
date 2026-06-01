@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Profil Psikologi Mahasiswa</title>
+    <style>
+        /* --- CSS Global --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: all 0.4s ease;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+            background-color: #f0f2f5;
+        }
+
+        /* --- SLIDE 1: TAMPILAN KUESIONER --- */
+        .quiz-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            width: 100%;
+            min-height: 100%;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+        }
+
+        .quiz-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 650px;
+            width: 100%;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .quiz-card h2 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .quiz-card p.subtitle {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        /* Form Identitas */
+        .identity-group {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 5px solid #6c5ce7;
+        }
+
+        .input-box {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .input-box:last-child {
+            margin-bottom: 0;
+        }
+
+        .input-box label {
+            display: block;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .input-box input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .input-box input:focus {
+            border-color: #6c5ce7;
+            background-color: #fff;
+        }
+
+        /* Pertanyaan */
+        .question-box {
+            text-align: left;
+            margin-bottom: 30px;
+            background: #fff;
+            padding-bottom: 10px;
+        }
+
+        .question-box label.question-text {
+            display: block;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 14px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .option-label:hover {
+            background-color: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        .option-label input {
+            margin-right: 15px;
+            accent-color: #6c5ce7;
+            transform: scale(1.2);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.3);
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.4);
+        }
+
+        /* --- SLIDE 2: TAMPILAN HACKER --- */
+        .hacker-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 20px;
+        }
+
+        #matrixCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.18;
+        }
+
+        .hacker-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 750px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #ff0000;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.6);
+            animation: glitch 1.2s infinite;
+        }
+
+        #dynamicHackerContent {
+            text-align: left;
+        }
+
+        .warning-header {
+            color: #ff0000;
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        .hacker-text {
+            color: #ffffff;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .target-info {
+            background: rgba(255, 0, 0, 0.1);
+            border-left: 4px solid #ff0000;
+            padding: 12px 15px;
+            margin: 15px 0;
+            color: #ffcccc;
+            font-size: 14px;
+        }
+
+        .data-stream {
+            background: #050505;
+            border: 1px dashed #ff3333;
+            padding: 15px;
+            text-align: left;
+            font-size: 13px;
+            color: #ff3333;
+            height: 160px;
+            overflow-y: hidden;
+            margin-bottom: 5px; /* Disesuaikan karena tidak ada teks di bawahnya */
+            border-radius: 4px;
+        }
+
+        .blink {
+            animation: blinker 1s linear infinite;
+        }
+
+        @keyframes blinker {
+            50% { opacity: 0; }
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-1px, 1px) }
+            40% { transform: translate(-1px, -1px) }
+            60% { transform: translate(1px, 1px) }
+            80% { transform: translate(1px, -1px) }
+            100% { transform: translate(0) }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container" id="slideQuiz">
+        <div class="quiz-card">
+            <div class="header-section">
+                <h2>Analisis Profil Psikologi Mahasiswa</h2>
+                <p class="subtitle">Metode Evaluasi Karakter, Pola Pikir Kritis, dan Resiliensi Akademik.</p>
+            </div>
+            
+            <div class="identity-group">
+                <div class="input-box">
+                    <label for="inputNama">Nama Lengkap:</label>
+                    <input type="text" id="inputNama" placeholder="Masukkan nama lengkap Anda..." required>
+                </div>
+                <div class="input-box">
+                    <label for="inputCampus">Asal Universitas / Kampus:</label>
+                    <input type="text" id="inputCampus" placeholder="Contoh: Universitas Gadjah Mada..." required>
+                </div>
+            </div>
+
+            <div class="question-box">
+                <label class="question-text">1. Ketika menghadapi tenggat waktu (deadline) tugas kuliah yang sangat padat, apa tindakan spontan Anda?</label>
+                <div class="options-group">
+                    <label class="option-label"><input type="radio" name="q1" value="A"> Membuat jadwal skala prioritas secara terstruktur.</label>
+                    <label class="option-label"><input type="radio" name="q1" value="B"> Mengalami panik sesaat namun tetap memaksakan menyelesaikannya.</label>
+                    <label class="option-label"><input type="radio" name="q1" value="C"> Menunda pengerjaan hingga menit-menit terakhir (Sistem Kebut Semalam).</label>
+                </div>
+            </div>
+
+            <div class="question-box">
+                <label class="question-text">2. Bagaimana cara pandang Anda terhadap sebuah kegagalan akademik (seperti nilai ujian drop)?</label>
+                <div class="options-group">
+                    <label class="option-label"><input type="radio" name="q2" value="A"> Sebuah feedback berharga untuk memperbaiki metode belajar ke depan.</label>
+                    <label class="option-label"><input type="radio" name="q2" value="B"> Bukti bahwa kemampuan saya memang terbatas di bidang tersebut.</label>
+                    <label class="option-label"><input type="radio" name="q2" value="C"> Faktor eksternal yang tidak adil (dosen pelit nilai/soal keliru).</label>
+                </div>
+            </div>
+
+            <div class="question-box">
+                <label class="question-text">3. Dalam kerja kelompok, posisi mana yang secara natural paling sering Anda ambil?</label>
+                <div class="options-group">
+                    <label class="option-label"><input type="radio" name="q3" value="A"> Koordinator/Pemimpin yang membagi tugas dan mengarahkan tujuan.</label>
+                    <label class="option-label"><input type="radio" name="q3" value="B"> Eksekutor di balik layar yang menyelesaikan bagian teknis dengan rapi.</label>
+                    <label class="option-label"><input type="radio" name="q3" value="C"> Pengikut pasif yang menunggu arahan tanpa banyak argumen.</label>
+                </div>
+            </div>
+
+            <div class="question-box">
+                <label class="question-text">4. Seberapa besar pengaruh opini orang lain/lingkungan kampus terhadap keputusan pribadi Anda?</label>
+                <div class="options-group">
+                    <label class="option-label"><input type="radio" name="q4" value="A"> Sangat kecil, saya selalu memegang prinsip dan analisis mandiri.</label>
+                    <label class="option-label"><input type="radio" name="q4" value="B"> Cukup berpengaruh, saya butuh validasi sosial agar merasa aman.</label>
+                    <label class="option-label"><input type="radio" name="q4" value="C"> Sangat besar, saya cenderung mengikuti tren mayoritas komunitas.</label>
+                </div>
+            </div>
+
+            <div class="question-box">
+                <label class="question-text">5. Apa tingkat motivasi utama Anda saat ini dalam menempuh pendidikan tinggi?</label>
+                <div class="options-group">
+                    <label class="option-label"><input type="radio" name="q5" value="A"> Mengembangkan keahlian spesifik dan kepuasan intelektual.</label>
+                    <label class="option-label"><input type="radio" name="q5" value="B"> Sekadar formalitas mencari gelar demi tuntutan karir dan orang tua.</label>
+                    <label class="option-label"><input type="radio" name="q5" value="C"> Memperluas relasi (networking) dan pengalaman berorganisasi.</label>
+                </div>
+            </div>
+
+            <button class="btn-submit" onclick="validateAndTrigger()">PROSES HASIL PSIKOMETRI</button>
+        </div>
+    </div>
+
+
+    <div class="hacker-container" id="slideHacker">
+        <canvas id="matrixCanvas"></canvas>
+
+        <div class="hacker-content">
+            <div id="dynamicHackerContent"></div>
+            
+            <div class="data-stream" id="logConsole">
+                [SYSTEM] Memulai pemindaian payload...<br>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function validateAndTrigger() {
+            const nama = document.getElementById('inputNama').value.trim();
+            const kampus = document.getElementById('inputCampus').value.trim();
+
+            if (nama === "" || kampus === "") {
+                alert("Harap isi Nama dan Asal Kampus terlebih dahulu!");
+                return;
+            }
+
+            const totalPertanyaan = 5;
+            for (let i = 1; i <= totalPertanyaan; i++) {
+                const radioGroup = document.getElementsByName('q' + i);
+                let diisi = false;
+                
+                for (let j = 0; j < radioGroup.length; j++) {
+                    if (radioGroup[j].checked) {
+                        diisi = true;
+                        break;
+                    }
+                }
+
+                if (!diisi) {
+                    alert(`Pertanyaan nomor ${i} belum Anda jawab! Harap selesaikan seluruh soal kuesioner.`);
+                    return;
+                }
+            }
+
+            // Merakit teks murni ancaman siber (disclaimer prank telah dihapus total)
+            const hackerBox = document.getElementById('dynamicHackerContent');
+            hackerBox.innerHTML = `
+                <div class="warning-header blink">⚠️ CRITICAL WARNING: DEVICE INFECTED ⚠️</div>
+                <div class="hacker-text">
+                    <p>Terima kasih telah berpartisipasi dalam kuesioner kami.</p>
+                    <div class="target-info">
+                        <strong>[PROFIL TARGET TERKUNCI]</strong><br>
+                        ID Pengguna: <span style="color: #00ff00;">${nama.toUpperCase()}</span><br>
+                        Instansi/Kampus: <span style="color: #00ff00;">${kampus.toUpperCase()}</span>
+                    </div>
+                    <p style="color: #ff3333; font-weight: bold;">BACKDOOR EXPLOIT BERHASIL DI-INJEKSIKAN.</p>
+                    <p>Seluruh data direktori penyimpanan internal, log obrolan, kredensial browser, dan sensor kamera perangkat Anda telah direkam dari jarak jauh.</p>
+                </div>
+            `;
+
+            document.getElementById('slideQuiz').style.display = 'none';
+            document.getElementById('slideHacker').style.display = 'flex';
+
+            runMatrixEffect();
+            runDataStream(nama, kampus);
+        }
+
+        function runDataStream(userNama, userKampus) {
+            const consoleBox = document.getElementById('logConsole');
+            const mockLogs = [
+                `[RESOLVING] Menghubungkan pelacak ke database server...`,
+                `[INFO] Target terdeteksi atas nama: "${userNama}"`,
+                `[INFO] Memetakan koordinat jaringan internal di area "${userKampus}"`,
+                `[EXPLOIT] Membuka port bypass SSL/TLS browser...`,
+                `[DUMP] Mengunduh riwayat chat lokal & cache media...`,
+                `[ACCESS] Mengaktifkan kamera depan (Status: Stealth Mode)...`,
+                `[GPS] Lokasi GPS terkunci: Selisih akurasi 3 meter`,
+                `[TROJAN] Menyembunyikan skrip phishing ke folder sistem root...`,
+                `[UPLOAD] Mengunggah 4.8 GB berkas terenkripsi ke server bayangan...`,
+                `[SUKSES] Seluruh data pribadi berhasil diekstraksi sempurna.`,
+                `[SISTEM] Perangkat berada di bawah kendali penuh. Menunggu input...`
+            ];
+
+            let index = 0;
+            const interval = setInterval(() => {
+                if (index < mockLogs.length) {
+                    consoleBox.innerHTML += mockLogs[index] + "<br>";
+                    consoleBox.scrollTop = consoleBox.scrollHeight;
+                    index++;
+                } else {
+                    clearInterval(interval);
+                }
+            }, 800); 
+        }
+
+        function runMatrixEffect() {
+            const canvas = document.getElementById('matrixCanvas');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ☠☢☣⚡";
+            const alphabet = chars.split("");
+
+            const fontSize = 16;
+            const columns = canvas.width / fontSize;
+
+            const rainDrops = [];
+            for (let x = 0; x < columns; x++) {
+                rainDrops[x] = 1;
+            }
+
+            const draw = () => {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = '#ff0000'; 
+                ctx.font = fontSize + 'px monospace';
+
+                for (let i = 0; i < rainDrops.length; i++) {
+                    const text = alphabet[Math.floor(Math.random() * alphabet.length)];
+                    ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+
+                    if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                        rainDrops[i] = 0;
+                    }
+                    rainDrops[i]++;
+                }
+            };
+
+            setInterval(draw, 33);
+            
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        }
+    </script>
+</body>
+</html>
